@@ -8,10 +8,12 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
 
 /* ---------- colors come from the page's CSS, so both themes stay in one place ---------- */
 const C = {}, RGB = {}; let SHADES; /* hex for charts, 0 to 1 for the graphics card */
-function readColors() { const s = getComputedStyle(document.documentElement); ['panel', 'ink', 'soft', 'line', 'land', 'edge', 'main', 'mark', 'quiet', 'lo', 'mid', 'hi', 'k0', 'k1', 'k2', 'k3', 'plate', 'clay'].forEach((n) => { C[n] = s.getPropertyValue(`--${n}`).trim(); RGB[n] = rgb(C[n]).map((v) => v / 255); }); SHADES = Array.from({ length: 65 }, (_, i) => rgb(ramp(i / 64)).map((v) => v / 255)); }
+function readColors() { const s = getComputedStyle(document.documentElement); ['panel', 'ink', 'soft', 'line', 'land', 'edge', 'main', 'mark', 'quiet', 'lo', 'mid', 'hi', 'k0', 'k1', 'k2', 'k3', 'plate', 'clay', 'a', 'b', 'c', 'd'].forEach((n) => { C[n] = s.getPropertyValue(`--${n}`).trim(); RGB[n] = rgb(C[n]).map((v) => v / 255); }); SHADES = Array.from({ length: 65 }, (_, i) => rgb(ramp(i / 64)).map((v) => v / 255)); }
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, t) => { const p = rgb(a), q = rgb(b); return `#${p.map((v, i) => Math.round(v + (q[i] - v) * clamp(t, 0, 1)).toString(16).padStart(2, '0')).join('')}`; }, ramp = (t) => (t < 0.5 ? mix(C.lo, C.mid, t * 2) : mix(C.mid, C.hi, t * 2 - 1));
 const shade = (t) => SHADES[Math.round(clamp(t || 0, 0, 1) * 64)], blend = (a, b, t) => a.map((v, i) => v + (b[i] - v) * clamp(t, 0, 1)), FONT = () => getComputedStyle(document.body).fontFamily;
-/* without hues, a second mark carries the second meaning: a hole for a category, a stroke for a minus sign */
+/* gray shows an amount, a hue shows which group it is: one per kind of crime, and the rest stays gray */
+const KIND = ['a', 'b', 'c', 'd', 'main'], tint = (k, t) => (k < 0 ? shade(t) : blend(RGB.lo, RGB[KIND[k]], 0.15 + 0.85 * t));
+/* a second mark keeps the meaning without color: a hole for a category, a stroke for a minus sign */
 const HOLE = (c) => `linear-gradient(${C.panel}, ${C.panel}) 50% / 5px 5px no-repeat ${c}`, DOTTED = () => `radial-gradient(circle, ${C.mark} 40%, transparent 48%) 0 50% / 6px 6px repeat-x`, STROKE = (c) => `linear-gradient(135deg, transparent 44%, ${C.panel} 44% 56%, transparent 56%) ${c}`;
 
 /* ---------- the city: one unit is about 2.4 km ---------- */
