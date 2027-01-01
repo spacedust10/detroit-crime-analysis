@@ -15,7 +15,7 @@ const shade = (t) => SHADES[Math.round(clamp(t || 0, 0, 1) * 64)], blend = (a, b
 const GROUP = ['a', 'b', 'c', 'main']; /* the four largest DBSCAN groups; no fourth hue stays distinct for color blind readers */
 const KIND = ['a', 'b', 'c', 'd', 'main'], tint = (k, t) => (k < 0 ? shade(t) : blend(RGB.lo, RGB[KIND[k]], 0.15 + 0.85 * t));
 /* a second mark keeps the meaning without color: a hole for a category, a stroke for a minus sign */
-const HOLE = (c) => `linear-gradient(${C.panel}, ${C.panel}) 50% / 5px 5px no-repeat ${c}`, DOTTED = () => `radial-gradient(circle, ${C.mark} 40%, transparent 48%) 0 50% / 6px 6px repeat-x`, STROKE = (c) => `linear-gradient(135deg, transparent 44%, ${C.panel} 44% 56%, transparent 56%) ${c}`;
+const HOLE = (c) => `linear-gradient(${C.panel}, ${C.panel}) 50% / 5px 5px no-repeat ${c}`, DOTTED = (c) => `radial-gradient(circle, ${c} 40%, transparent 48%) 0 50% / 6px 6px repeat-x`, STROKE = (c) => `linear-gradient(135deg, transparent 44%, ${C.panel} 44% 56%, transparent 56%) ${c}`;
 
 /* ---------- the city: one unit is about 2.4 km ---------- */
 const S0 = 12 / 29200, at = (u, v) => [(u * 0.739 - 14800) * S0, -(v - 10300) * S0], METERS = 1.11 / S0, KP = K.map((k) => at(k[0], k[1]));
