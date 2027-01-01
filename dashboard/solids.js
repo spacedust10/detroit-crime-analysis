@@ -17,6 +17,7 @@ function ears(p) { // ear clipping; the outlines have a few hundred points, so t
 }
 const circle = (n, off = 0) => Array.from({ length: n }, (_, i) => [0.5 * Math.cos(-(i + off) * Math.PI * 2 / n), 0.5 * Math.sin(-(i + off) * Math.PI * 2 / n)]), fan = (n) => Array.from({ length: n - 2 }, (_, i) => [0, i + 1, i + 2]);
 SHAPE.box = () => prism([[-0.5, 0.5], [0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]], [[0, 1, 2], [0, 2, 3]]);
+SHAPE.cell = SHAPE.box;
 SHAPE.cyl = () => prism(circle(40), fan(40), true);
 SHAPE.hex = () => prism(circle(6, 0.5), fan(6));
 SHAPE.floor = () => { const o = []; quad(o, [-60, 0, 60], [60, 0, 60], [60, 0, -60], [-60, 0, -60], [0, 1, 0]); return o; };
