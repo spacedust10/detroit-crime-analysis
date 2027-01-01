@@ -92,7 +92,26 @@ The project integrates **SARIMAX** and **LSTM** models with geospatial clusterin
 ---
 
 ## Interactive Dashboard
-A self-contained portfolio dashboard ([`docs/index.html`](docs/index.html)) presents the full analysis without requiring any code to run: citywide trend and hour-by-day patterns with a year filter, an SVG precinct choropleth, spatial-statistics and forecasting results, and an annotated gallery of every figure from the notebook — six of them as live Plotly charts. Aggregates are precomputed by [`tools/extract_data.py`](tools/extract_data.py); no raw incident data ships with the page.
+The [live page](https://spacedust10.github.io/detroit-crime-analysis/) shows the analysis without any code to run. Its 25 figures are grouped under six questions:
+
+| Question | Figures |
+|---|---|
+| Where is crime reported? | 3D heat map of all 32 kinds of report, density as land, precincts, neighborhoods |
+| Which hot spots are real? | Getis-Ord Gi\*, Moran's I, LISA, DBSCAN |
+| Do liquor licenses go with crime? | License map, distance, correlation |
+| When is crime reported? | Calendar by month, year and weekday, 24 hour clock, offenses, autocorrelation |
+| Can it be predicted? | SARIMAX and LSTM forecasts, scores, training, precinct outlook |
+| Can the data be trusted? | Corner positions, copied columns, missing values |
+
+Every figure says how to read it, which method and libraries it uses, and what to watch out for. The 3D figures can be turned, moved and zoomed.
+
+The page is one file, [`docs/index.html`](docs/index.html), written in plain JavaScript, SVG, canvas and WebGL without a chart library. It contains totals per street corner, month and hour, plus the positions of 20,000 sampled reports for the DBSCAN map. To change it, edit the files in [`dashboard/`](dashboard) and run:
+
+```bash
+python3 dashboard/build.py
+```
+
+To check it, open the page with reduced motion turned on and paste [`dashboard/check.js`](dashboard/check.js) into the browser console.
 
 ---
 
