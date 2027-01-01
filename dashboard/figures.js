@@ -1,4 +1,4 @@
-/* The 27 figures. Static unless a figure has `play` (runs once) or is the one 3D model (`relief`). */
+/* The 25 figures. Those with `draw` are static, those with `build` are drawn by an engine named in `on`. */
 const kinds = (all, v = all ? -1 : 0) => ({ key: 'kind', label: 'Kind of report', value: v, options: [...(all ? [[-1, 'All']] : []), ...TYPES.map((t, i) => [i, t])] });
 const NAMES = ['X', 'Y', 'Offense code', 'Weekday', 'Hour', 'Year', 'Case number', 'Crime number', 'Report number', 'Census block', 'Council district', 'Zip code', 'Longitude', 'Latitude', 'Row number'];
 const GAPS = [['updated_in_ibr_at', 'Date passed to the state'], ['council_district', 'Council district'], ['zip_code', 'Zip code'], ['neighborhood', 'Neighborhood'], ['census_block_2020_geoid', 'Census block'], ['latitude', 'Position']];
@@ -48,13 +48,6 @@ const FIGS = [
   read: 'Bars show one year, or all nine. These are the 12 busiest of 205 neighborhoods.', ctl: [{ key: 'y', label: 'Year', value: 0, options: [[0, 'All years'], [4, '2020'], [8, '2024']] }],
   draw(box, st) { const n = (i) => (st.y ? D.hoodYears[i][st.y] : sum(D.hoodYears[i])), a = D.hoodNames.map((h, i) => [h, n(i)]).sort((x, y) => y[1] - x[1]).slice(0, 12); hbars(box, a.map(([h, v]) => [h, v, h === 'Warrendale' ? C.main : h === 'Downtown' ? C.mark : C.quiet, fmt(v), tip(h, reports(v))]), a[0][1], 'Busiest neighborhoods'); },
   rows: () => [['Neighborhood', ...YEARS], ...D.hoodNames.slice(0, 25).map((h, i) => [h, ...D.hoodYears[i].slice(1)])] },
-{ id: 'kinds', ch: 'place', skill: 'map', name: 'One kind at a time', h: 'No kind of crime owns a part of town', p: 'Comparing each place with the city average removes how busy it is and leaves what stands out there. Drug reports are the most gathered, and they depend on where police look.',
-  read: 'Colored tiles have more than the usual share of that kind. Gray tiles have less, or too few reports to say.', ctl: [kinds(false, 3)], key: (st) => [[mix(C.land, C.mark, 0.3), 'Slightly above average'], [C.mark, 'Twice the average or more']],
-  draw(box, st) { const k = st.kind, r = (h) => { const e = h.n * TT[k] / ALL; return e < 20 ? 0 : h.v[k] / e; }; hexMap(box, `Where ${TYPES[k].toLowerCase()} reports are above average`, 1000, (h) => (r(h) > 1 ? mix(C.land, C.mark, 0.15 + (r(h) - 1) * 0.85) : mix(C.land, C.edge, 0.35)), (h) => card(nearCorner(h), r(h) ? `${r(h).toFixed(1)} times the city's share` : 'Too few reports to compare', reports(h.n))); }, rows: topCorners },
-{ id: 'five', ch: 'place', skill: 'map', name: 'Five kinds side by side', h: 'Every kind draws nearly the same city', p: 'Four of the five maps overlap 86 to 95% with the map of all reports. Drugs overlap 74%.',
-  read: 'Compare the shapes. Each small map shows where its own reports fall, on one shared scale.', draw(box) { const q = hexes(1000), M = Math.max(...TYPES.map((_, j) => Math.max(...q.a.map((h) => h.v[j] / TT[j])))); box.innerHTML = `<div class="five">${TYPES.map((t, j) => `<figure><div></div><figcaption><b>${t}</b><br>${pct(overlap()[j])} overlap</figcaption></figure>`).join('')}</div>`; box.querySelectorAll('figure div').forEach((el, j) => hexMap(el, `Map of ${TYPES[j]} reports`, 1000, (h) => mix(C.land, C.mark, 0.06 + Math.sqrt(h.v[j] / TT[j] / M)), (h) => card(nearCorner(h), `${pct(h.v[j] / TT[j], 1)} of all ${TYPES[j].toLowerCase()} reports`))); },
-  rows: () => [['Kind', 'Reports', 'Overlap with all reports'], ...TYPES.map((t, i) => [t, TT[i], pct(overlap()[i])])] },
-
 /* ---------- 3. hotspots ---------- */
 { id: 'skyline', ch: 'hot', skill: 'stats', name: 'Gi* hot spots', h: 'Only 31 of 1,639 squares are proven hot spots', p: 'The Getis-Ord Gi* test asks whether a square and its neighbors are busier together than chance allows. 27 of the 31 that pass are downtown and in Midtown. No square is a proven cold spot.',
   read: 'The darkest squares pass the test. Lighter shades only show how busy the others look.', key: () => [[C.mark, 'Hot spot, 90% confidence or more'], [mix(C.land, C.main, 0.6), 'Busier than average, could be chance'], [C.land, 'Average or quieter']],
@@ -128,7 +121,6 @@ const FIGS = [
 
 /* ---------- helpers for single figures ---------- */
 function within(m) { const q = D.dist, i = q.findIndex((x) => x > m); return i < 0 ? 1 : i ? (i - 1 + (m - q[i - 1]) / (q[i] - q[i - 1] || 1)) / 400 : 0; }
-function overlap() { return (overlap.v ??= TYPES.map((_, j) => sum(hexes(1000).a.map((h) => Math.min(h.n / ALL, h.v[j] / TT[j]))))); }
 function inside(p, x, z) { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; }
 function topLic(n) { return new Set(G.map((g, i) => [g[3], i]).sort((a, b) => b[0] - a[0]).slice(0, n).map((x) => x[1])); }
 function linkR(st) { const o = topLic(st.cut), a = G.filter((_, i) => !o.has(i)), y = a.map((g) => g[2]); return st.v === 'n' ? pearson(a.map((g) => g[3]), y).r : pearson(ranks(a.map((g) => g[4])), ranks(y)).r; }
