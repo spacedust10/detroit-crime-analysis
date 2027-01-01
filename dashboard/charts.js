@@ -8,7 +8,7 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
 
 /* ---------- colors come from the page's CSS, so both themes stay in one place ---------- */
 const C = {}, RGB = {}; let SHADES; /* hex for charts, 0 to 1 for the graphics card */
-function readColors() { const s = getComputedStyle(document.documentElement); ['bg', 'panel', 'ink', 'soft', 'line', 'land', 'edge', 'main', 'mark', 'quiet', 'lo', 'mid', 'hi', 'k0', 'k1', 'k2', 'k3', 'plate', 'clay'].forEach((n) => { C[n] = s.getPropertyValue(`--${n}`).trim(); RGB[n] = rgb(C[n]).map((v) => v / 255); }); SHADES = Array.from({ length: 65 }, (_, i) => rgb(ramp(i / 64)).map((v) => v / 255)); }
+function readColors() { const s = getComputedStyle(document.documentElement); ['panel', 'ink', 'soft', 'line', 'land', 'edge', 'main', 'mark', 'quiet', 'lo', 'mid', 'hi', 'k0', 'k1', 'k2', 'k3', 'plate', 'clay'].forEach((n) => { C[n] = s.getPropertyValue(`--${n}`).trim(); RGB[n] = rgb(C[n]).map((v) => v / 255); }); SHADES = Array.from({ length: 65 }, (_, i) => rgb(ramp(i / 64)).map((v) => v / 255)); }
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, t) => { const p = rgb(a), q = rgb(b); return `#${p.map((v, i) => Math.round(v + (q[i] - v) * clamp(t, 0, 1)).toString(16).padStart(2, '0')).join('')}`; }, ramp = (t) => (t < 0.5 ? mix(C.lo, C.mid, t * 2) : mix(C.mid, C.hi, t * 2 - 1));
 const shade = (t) => SHADES[Math.round(clamp(t || 0, 0, 1) * 64)], blend = (a, b, t) => a.map((v, i) => v + (b[i] - v) * clamp(t, 0, 1)), FONT = () => getComputedStyle(document.body).fontFamily;
 /* without hues, a second mark carries the second meaning: a hole for a category, a stroke for a minus sign */
