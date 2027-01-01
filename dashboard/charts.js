@@ -7,8 +7,10 @@ const TYPES = ['Property', 'Violent', 'Vandalism', 'Drugs', 'Everything else'], 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DAY = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 /* ---------- colors come from the page's CSS, so both themes stay in one place ---------- */
-const C = {}; function readColors() { const s = getComputedStyle(document.documentElement); ['bg', 'panel', 'ink', 'soft', 'line', 'land', 'edge', 'main', 'mark', 'quiet', 'lo', 'hi', 'k0', 'k1', 'k2', 'k3', 'k4'].forEach((n) => { C[n] = s.getPropertyValue(`--${n}`).trim(); }); }
-const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, t) => { const p = rgb(a), q = rgb(b); return `#${p.map((v, i) => Math.round(v + (q[i] - v) * clamp(t, 0, 1)).toString(16).padStart(2, '0')).join('')}`; }, ramp = (t) => (t < 0.5 ? mix(C.lo, C.main, t * 2) : mix(C.main, C.hi, t * 2 - 1)), kind = (j) => C[`k${j}`];
+const C = {}; function readColors() { const s = getComputedStyle(document.documentElement); ['bg', 'panel', 'ink', 'soft', 'line', 'land', 'edge', 'main', 'mark', 'quiet', 'lo', 'mid', 'hi'].forEach((n) => { C[n] = s.getPropertyValue(`--${n}`).trim(); }); }
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, t) => { const p = rgb(a), q = rgb(b); return `#${p.map((v, i) => Math.round(v + (q[i] - v) * clamp(t, 0, 1)).toString(16).padStart(2, '0')).join('')}`; }, ramp = (t) => (t < 0.5 ? mix(C.lo, C.mid, t * 2) : mix(C.mid, C.hi, t * 2 - 1));
+/* without hues, a second mark carries the second meaning: a hole for a category, a stroke for a minus sign */
+const HOLE = (c) => `linear-gradient(${C.panel}, ${C.panel}) 50% / 5px 5px no-repeat ${c}`, STROKE = (c) => `linear-gradient(135deg, transparent 44%, ${C.panel} 44% 56%, transparent 56%) ${c}`;
 
 /* ---------- the city: one unit is about 2.4 km ---------- */
 const S0 = 12 / 29200, at = (u, v) => [(u * 0.739 - 14800) * S0, -(v - 10300) * S0], METERS = 1.11 / S0, KP = K.map((k) => at(k[0], k[1]));
