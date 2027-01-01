@@ -96,7 +96,7 @@ The [live page](https://spacedust10.github.io/detroit-crime-analysis/) shows the
 
 | Question | Figures |
 |---|---|
-| Where is crime reported? | 3D heat map by kind of crime, density as land, precincts, neighborhoods |
+| Where is crime reported? | 3D heat map of all 32 kinds of report, density as land, precincts, neighborhoods |
 | Which hot spots are real? | Getis-Ord Gi\*, Moran's I, LISA, DBSCAN |
 | Do liquor licenses go with crime? | License map, distance, correlation |
 | When is crime reported? | Calendar by month, year and weekday, 24 hour clock, offenses, autocorrelation |
